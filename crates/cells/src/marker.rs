@@ -131,6 +131,25 @@ impl CellMarker for Bytes20 {
 #[diagnostic::do_not_recommend]
 impl Indexable for Bytes20 {}
 
+/// `key`: a record's key, a reference to that record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RecordKey;
+
+impl sealed::Sealed for RecordKey {}
+
+#[diagnostic::do_not_recommend]
+impl CellMarker for RecordKey {
+    const CELL_TYPE: CellType = CellType::RecordKey;
+    type Value<'a> = [u8; 32];
+
+    fn cell(value: Self::Value<'_>) -> CellValue {
+        CellValue::from_record_key(value)
+    }
+}
+
+#[diagnostic::do_not_recommend]
+impl Indexable for RecordKey {}
+
 /// `bytes4`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bytes4;
@@ -518,6 +537,7 @@ const INDEXABLE: &[CellType] = &[
     indexable::<Bool>(),
     indexable::<Str>(),
     indexable::<Bytes20>(),
+    indexable::<RecordKey>(),
     indexable::<Bytes4>(),
     indexable::<Bytes8>(),
     indexable::<Bytes16>(),
@@ -633,6 +653,7 @@ mod tests {
         builds::<Str>("é", CellValue::from_str("é"));
         builds::<Bytes>(b"any length", CellValue::from_bytes(b"any length"));
         builds::<Bytes20>([1; 20], CellValue::from_bytes20([1; 20]));
+        builds::<RecordKey>(wide, CellValue::from_record_key(wide));
         builds::<Bytes4>([1; 4], CellValue::from_bytes4([1; 4]));
         builds::<Bytes8>([1; 8], CellValue::from_bytes8([1; 8]));
         builds::<Bytes16>([1; 16], CellValue::from_bytes16([1; 16]));
@@ -656,10 +677,10 @@ mod tests {
     }
 
     #[test]
-    fn twenty_three_indexable_markers_and_one_field_only() {
+    fn twenty_four_indexable_markers_and_one_field_only() {
         // The build-time check proves the mapping; this pins the counts the
-        // proposal states.
-        assert_eq!(INDEXABLE.len(), 23);
+        // proposal states, and the `key` type added since.
+        assert_eq!(INDEXABLE.len(), 24);
         assert_eq!(FIELD_ONLY, [CellType::Bytes]);
     }
 }

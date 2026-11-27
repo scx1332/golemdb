@@ -204,6 +204,7 @@ pub(crate) mod column_type {
         ("str", CellType::Str),
         ("bytes", CellType::Bytes),
         ("bytes20", CellType::Bytes20),
+        ("key", CellType::RecordKey),
         ("bytes4", CellType::FixedBytes(Width::W4)),
         ("bytes8", CellType::FixedBytes(Width::W8)),
         ("bytes16", CellType::FixedBytes(Width::W16)),

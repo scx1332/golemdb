@@ -779,7 +779,8 @@ ascending id means ascending width.
 | 2      | **`str`**                                 | singleton                                     | var (≤ `#maxStrLen`)         | raw UTF-8                |
 | 3      | **`bytes`** (field-only)                  | singleton                                     | var (≤ `#maxBytesLen`)       | —                        |
 | 4      | **`bytes20`**                             | singleton                                     | 20                           | plain bytes              |
-| 5–7    | _reserved singletons_                     |                                               |                              |                          |
+| 5      | **`key`**                                 | singleton                                     | 32                           | plain bytes              |
+| 6–7    | _reserved singletons_                     |                                               |                              |                          |
 | 8–11   | `bytes4` `bytes8` `bytes16` **`bytes32`** | `8 + w`                                       | 4·2^w                        | plain bytes              |
 | 12–15  | `u32` `u64` `u128` **`u256`**             | `12 + w`                                      | 4·2^w                        | plain BE                 |
 | 16–19  | **`i32`** `i64` `i128` `i256`             | `16 + w`                                      | 4·2^w                        | sign-bit-biased BE       |
@@ -792,8 +793,8 @@ ascending id means ascending width.
 **Bold marks the initial implementation target.** These are the types the Arkiv client vocabulary
 requires ([arkiv-node-api.md §2](../arkiv-node-api.md#2-type-vocabulary)), and therefore the set the
 **first GolemDB version must implement**: `bool`, `str`, `bytes`, `bytes32`, `u256`, `i32` and
-`dec256`, plus `bytes20` — Arkiv's `addr`; its `key` is `bytes32`, and its `dec` is `dec256` (`i256`
-at 18 dp). Every other id in the grid is **assigned now and implemented later**, when a deployment
+`dec256`, plus `bytes20` — Arkiv's `addr` — and `key`, Arkiv's entity reference; its `dec` is
+`dec256` (`i256` at 18 dp). Every other id in the grid is **assigned now and implemented later**, when a deployment
 needs it; adding one is a release, not a redesign, since its codec, ordering and index class are
 already implied by its family.
 
@@ -803,7 +804,7 @@ drawing on this grid, so what the engine needs internally is a separate question
 subset above.
 
 **Range split.** Core 1–31 is fully tiled: singletons 1–7 plus six aligned family blocks. The
-in-block reserves (5–7, 26–27, 30–31) cover future _singletons_ and _widths_, not future _families_;
+in-block reserves (6–7, 26–27, 30–31) cover future _singletons_ and _widths_, not future _families_;
 block 32–63 restores that headroom with eight aligned family blocks reserved for spec releases. The
 custom range is therefore **64–127** — still 64 ids, and deployments are recommended to adopt the
 same block-of-4 convention within it.
@@ -825,6 +826,10 @@ Notes on the three additions beyond the obvious integers and strings:
   power-of-two grid, hence a singleton. Deliberately _not_ named `address`: the width is
   chain-neutral, the name would not be; a deployment aliases it (`address` in Arkiv's vocabulary)
   the way `uuid` aliases `bytes16`.
+- **`key`.** A record's key: a reference to a record, which GolemDB does not check exists. Its
+  bytes and order are `bytes32`'s, but it is its own type, so a reader tells a reference from 32
+  opaque bytes (Arkiv returns it as `key`, not `bytes32`), and an equality, range or presence
+  filter on one never matches the other.
 - **Time family.** Range queries over time are the dominant query pattern in practice, and Arkiv's
   BTL/expiry model makes timestamps load-bearing. `date32`: days since epoch, `i32` sign-biased.
   `timestamp64`: microseconds since the Unix epoch, `i64` sign-biased — semantically distinct from

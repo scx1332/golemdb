@@ -60,6 +60,7 @@ pub enum FloatWidth {
 /// | 2     | `str`                  | var         | UTF-8            |
 /// | 3     | `bytes` (field-only)   | var         | as-is            |
 /// | 4     | `bytes20`              | 20          | as-is            |
+/// | 5     | `key`                  | 32          | as-is            |
 /// | 8–11  | `bytes4..32`           | 4·2^w       | as-is            |
 /// | 12–15 | `u32..u256`            | 4·2^w       | big-endian       |
 /// | 16–19 | `i32..i256`            | 4·2^w       | sign bit flipped |
@@ -76,6 +77,11 @@ pub enum CellType {
     Bytes,
     /// Address width; its own id because 20 is not `4 · 2^w`.
     Bytes20,
+    /// A record's key: a reference to a record, which GolemDB does not check
+    /// exists. Stored and ordered as `bytes32` is, but its own type, so a
+    /// reader tells a reference from 32 opaque bytes and a filter on one
+    /// never matches the other.
+    RecordKey,
     FixedBytes(Width),
     Uint(Width),
     Int(Width),
@@ -95,6 +101,7 @@ impl CellType {
             Self::Str => 2,
             Self::Bytes => 3,
             Self::Bytes20 => 4,
+            Self::RecordKey => 5,
             Self::FixedBytes(w) => 8 + w as u8,
             Self::Uint(w) => 12 + w as u8,
             Self::Int(w) => 16 + w as u8,
@@ -114,6 +121,7 @@ impl CellType {
             2 => Ok(Self::Str),
             3 => Ok(Self::Bytes),
             4 => Ok(Self::Bytes20),
+            5 => Ok(Self::RecordKey),
             8..=11 => Ok(Self::FixedBytes(Width::from_w(id - 8))),
             12..=15 => Ok(Self::Uint(Width::from_w(id - 12))),
             16..=19 => Ok(Self::Int(Width::from_w(id - 16))),
@@ -140,6 +148,7 @@ impl CellType {
             Self::Bool
             | Self::Str
             | Self::Bytes20
+            | Self::RecordKey
             | Self::FixedBytes(_)
             | Self::Uint(_)
             | Self::Int(_)
@@ -157,6 +166,7 @@ impl CellType {
             Self::Str | Self::Bytes => None,
             Self::Bool => Some(1),
             Self::Bytes20 => Some(20),
+            Self::RecordKey => Some(32),
             Self::FixedBytes(w) | Self::Uint(w) | Self::Int(w) | Self::Decimal(w) => {
                 Some(w.bytes())
             }

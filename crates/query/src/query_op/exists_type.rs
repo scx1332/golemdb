@@ -98,7 +98,7 @@ mod tests {
             .filter_map(|id| CellType::from_id(id).ok())
             .filter(|ty| ty.can_be_attribute())
             .collect();
-        assert_eq!(indexable.len(), 23);
+        assert_eq!(indexable.len(), 24);
         for ty in indexable {
             assert_eq!(ExistsType::try_from(ty).map(ExistsType::cell_type), Ok(ty));
         }

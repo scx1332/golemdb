@@ -95,7 +95,7 @@ fn id_space_matches_the_spec() {
     for id in 0..128 {
         match (id, CellType::from_id(id)) {
             (0, got) => assert_eq!(got, Err(CellValueParseError::AbsentTag)),
-            (5..=7 | 26 | 27 | 30.., got) => {
+            (6 | 7 | 26 | 27 | 30.., got) => {
                 assert_eq!(got, Err(CellValueParseError::ReservedType(id)))
             }
             (_, got) => assert_eq!(got.map(CellType::id), Ok(id), "id {id}"),
@@ -159,6 +159,10 @@ fn accessors_decode_their_rust_equivalents() {
     );
     assert_eq!(parse(&[0x08, 1, 2, 3, 4]).as_bytes4(), Some([1, 2, 3, 4]));
     assert_eq!(parse(&cell(0x04, &[7; 20])).as_bytes20(), Some([7; 20]));
+    // A key is its own type: the same 32 bytes as a `bytes32` are not one.
+    assert_eq!(parse(&cell(0x05, &[7; 32])).as_record_key(), Some([7; 32]));
+    assert_eq!(parse(&cell(0x05, &[7; 32])).as_bytes32(), None);
+    assert_eq!(parse(&cell(0x0B, &[7; 32])).as_record_key(), None);
     assert_eq!(
         parse(&cell(0x0D, &u64::MAX.to_be_bytes())).as_u64(),
         Some(u64::MAX)

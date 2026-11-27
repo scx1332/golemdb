@@ -67,6 +67,9 @@ fn ascending_per_type() -> Vec<Vec<CellValue>> {
         [[0; 32], [1; 32], [0xff; 32]]
             .map(CellValue::from_bytes32)
             .into(),
+        [[0; 32], [1; 32], [0xff; 32]]
+            .map(CellValue::from_record_key)
+            .into(),
         [0, 1, 0x8000_0000, u32::MAX]
             .map(CellValue::from_u32)
             .into(),
@@ -156,9 +159,9 @@ fn the_fixture_is_ascending_and_covers_every_indexable_type() {
             );
         }
     }
-    // 23 indexable types, one list each: all but variable-length bytes.
+    // 24 indexable types, one list each: all but variable-length bytes.
     let types: BTreeSet<_> = lists.iter().map(|list| list[0].cell_type().id()).collect();
-    assert_eq!(lists.len(), 23);
+    assert_eq!(lists.len(), 24);
     assert_eq!(types.len(), lists.len());
 }
 

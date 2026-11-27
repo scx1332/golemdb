@@ -11,6 +11,7 @@ fn every_supported_type_reconstructs_its_existing_wire_vectors() {
             CellType::Str => CellValue::from_str(expected.as_str().unwrap()),
             CellType::Bytes => CellValue::from_bytes(expected.as_bytes().unwrap()),
             CellType::Bytes20 => CellValue::from_bytes20(expected.as_bytes20().unwrap()),
+            CellType::RecordKey => CellValue::from_record_key(expected.as_record_key().unwrap()),
             CellType::FixedBytes(Width::W4) => {
                 CellValue::from_bytes4(expected.as_bytes4().unwrap())
             }

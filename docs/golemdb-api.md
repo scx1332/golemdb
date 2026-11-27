@@ -415,6 +415,7 @@ valid value.
 | 2 | `str` | UTF-8, at most `#maxStrLen` bytes |
 | 3 | `bytes` | as-is, at most `#maxBytesLen` bytes; **field only** |
 | 4 | `bytes20` | 20 bytes |
+| 5 | `key` | 32 bytes: a record's key, as a reference; stored and ordered as `bytes32`, but its own type |
 | 8–11 | `bytes4`, `bytes8`, `bytes16`, `bytes32` | 4 · 2^w bytes |
 | 12–15 | `u32` … `u256` | big-endian |
 | 16–19 | `i32` … `i256` | big-endian, sign bit flipped |

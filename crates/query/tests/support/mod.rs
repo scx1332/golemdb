@@ -216,6 +216,7 @@ fn native(value: &CellValue) -> Native<'_> {
         CellType::Str => Native::Str(value.as_str().expect(OWN_TYPE)),
         CellType::Bytes => panic!("bytes has no order"),
         CellType::Bytes20 => Native::Bytes(value.as_bytes20().expect(OWN_TYPE).into()),
+        CellType::RecordKey => Native::Bytes(value.as_record_key().expect(OWN_TYPE).into()),
         CellType::FixedBytes(Width::W4) => Native::Bytes(value.as_bytes4().expect(OWN_TYPE).into()),
         CellType::FixedBytes(Width::W8) => Native::Bytes(value.as_bytes8().expect(OWN_TYPE).into()),
         CellType::FixedBytes(Width::W16) => {
@@ -250,7 +251,7 @@ fn native(value: &CellValue) -> Native<'_> {
 }
 
 /// Number of types [`typed_value`] picks from.
-const TYPES: u8 = 23;
+const TYPES: u8 = 24;
 
 /// A value from a tiny domain per type, so random records and filters collide.
 pub fn small_value() -> impl Strategy<Value = CellValue> {
@@ -338,6 +339,8 @@ fn typed_value(ty: u8, n: i8) -> CellValue {
         19 => f32_value(float as f32),
         20 => f64_value(float),
         21 => CellValue::from_date32(n.into()),
-        _ => CellValue::from_timestamp64(n.into()),
+        22 => CellValue::from_timestamp64(n.into()),
+        // The same word as the `bytes32` above: a typed leaf tells them apart.
+        _ => CellValue::from_record_key(word),
     }
 }

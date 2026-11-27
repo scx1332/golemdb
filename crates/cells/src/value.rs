@@ -116,6 +116,12 @@ impl CellValue {
         self.as_view().as_bytes32()
     }
 
+    /// See [`CellValueRef::as_record_key`]. Returns `None` for other cell
+    /// types, `bytes32` included.
+    pub fn as_record_key(&self) -> Option<[u8; 32]> {
+        self.as_view().as_record_key()
+    }
+
     /// See [`CellValueRef::as_u32`]. Returns `None` for other cell types.
     pub fn as_u32(&self) -> Option<u32> {
         self.as_view().as_u32()
@@ -243,6 +249,11 @@ impl CellValue {
 
     pub fn from_bytes32(value: [u8; 32]) -> Self {
         Self::field_from_typed(CellType::FixedBytes(Width::W32), &value)
+    }
+
+    /// A reference to the record whose key is `value`: a `key` cell.
+    pub fn from_record_key(value: [u8; 32]) -> Self {
+        Self::field_from_typed(CellType::RecordKey, &value)
     }
 
     pub fn from_u32(value: u32) -> Self {
@@ -480,6 +491,10 @@ impl<'a> CellValueRef<'a> {
 
     pub fn as_bytes32(&self) -> Option<[u8; 32]> {
         self.exact(CellType::FixedBytes(Width::W32))
+    }
+
+    pub fn as_record_key(&self) -> Option<[u8; 32]> {
+        self.exact(CellType::RecordKey)
     }
 
     pub fn as_u32(&self) -> Option<u32> {

@@ -80,6 +80,7 @@ fn yaml_resolves_every_cell_type_and_default_bytes() {
         "str",
         "bytes",
         "bytes20",
+        "key",
         "bytes4",
         "bytes8",
         "bytes16",

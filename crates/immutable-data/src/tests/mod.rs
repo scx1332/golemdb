@@ -30,6 +30,7 @@ fn every_cell_type_round_trips_payload_only_and_normalizes_index_flags() {
         CellValue::from_str("zażółć"),
         CellValue::from_bytes(b"\x00\xff"),
         CellValue::from_bytes20([20; 20]),
+        CellValue::from_record_key([5; 32]),
         CellValue::from_bytes4([4; 4]),
         CellValue::from_bytes8([8; 8]),
         CellValue::from_bytes16([16; 16]),

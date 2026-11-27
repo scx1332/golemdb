@@ -35,6 +35,7 @@ pub(super) const VECTORS: &[Vector] = &[
     ("bytes 2",          &[0x03, 0xDE, 0xAD],                                     false, CellType::Bytes,                  &[0xDE, 0xAD]),
     ("bytes with zeros", &[0x03, 0, 0, 0, 1, 255, 0, 128],                        false, CellType::Bytes,                  &[0, 0, 0, 1, 255, 0, 128]),
     ("bytes20",          &zero_cell::<21>(CellType::Bytes20),                     false, CellType::Bytes20,                &[0; 20]),
+    ("key",              &zero_cell::<33>(CellType::RecordKey),                   false, CellType::RecordKey,              &[0; 32]),
     ("bytes4",           &[0x08, 1, 2, 3, 4],                                     false, CellType::FixedBytes(Width::W4),  &[1, 2, 3, 4]),
     ("bytes8, idx",      &[0x89, 1, 2, 3, 4, 5, 6, 7, 8],                         true,  CellType::FixedBytes(Width::W8),  &[1, 2, 3, 4, 5, 6, 7, 8]),
     ("bytes16",          &zero_cell::<17>(BYTES16),                               false, BYTES16,                          &[0; 16]),
@@ -67,11 +68,12 @@ pub(super) const BAD_VECTORS: &[BadVector] = &[
     ("empty slice",           &[],                                                     CellValueParseError::Empty),
     ("absent tag",            &[0x00],                                                 CellValueParseError::AbsentTag),
     ("absent tag, idx bit",   &[0x80, 9],                                              CellValueParseError::AbsentTag),
-    ("reserved 5",            &[5],                                                    CellValueParseError::ReservedType(5)),
+    ("reserved 6",            &[6],                                                    CellValueParseError::ReservedType(6)),
     ("reserved 64, payload",  &[64, 0, 0, 0, 0],                                       CellValueParseError::ReservedType(64)),
     ("reserved 127, idx bit", &[0xFF, 1, 2, 3],                                        CellValueParseError::ReservedType(127)),
 
     ("bytes20 too short",     &[0x04, 0, 0],                                           CellValueParseError::LengthMismatch { ty: CellType::Bytes20, expected: 20, actual: 2 }),
+    ("key too short",         &[0x05, 0, 0],                                           CellValueParseError::LengthMismatch { ty: CellType::RecordKey, expected: 32, actual: 2 }),
     ("u64 empty",             &[0x0D],                                                 CellValueParseError::LengthMismatch { ty: CellType::Uint(Width::W8), expected: 8, actual: 0 }),
     ("bool, spare byte",      &[0x01, 1, 9],                                           CellValueParseError::LengthMismatch { ty: CellType::Bool, expected: 1, actual: 2 }),
 
